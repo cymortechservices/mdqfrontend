@@ -1,0 +1,132 @@
+/*
+ * FESTIVE EDITION 2026 — "Learn. Celebrate. Excel."
+ * Overrides the shared design tokens (same variable names as tokens.css) so every component re-themes
+ * automatically, then refines individual components. Everything is scoped to [data-theme="festive"].
+ */
+:root[data-theme="festive"] {
+  color-scheme: dark;
+  --emerald: #052d22; --midnight: #031b16; --forest: #0d4935;
+  --champagne: #d6b56d; --warm-gold: #f3dda6; --ivory: #f8f5ec; --ruby: #a83232;
+
+  --background: #052d22; --dark-background: #031b16; --cta-color: #0d4935;
+  --border: hsla(41, 56%, 64%, 0.26); --primary-text: #f8f5ec; --secondary-text: #d8d3c2;
+  --hover-background-color: #0d4935; --hover-border: hsla(41, 62%, 70%, 0.55);
+
+  --bg: var(--background); --bg-deep: var(--dark-background);
+  --surface: #07372a; --surface-2: #0b4031; --surface-3: #115240;
+  --line: var(--border); --line-soft: hsla(41, 56%, 64%, 0.14);
+  --text: var(--ivory); --text-2: var(--secondary-text); --text-3: #aaa693;
+
+  --accent: #d6b56d; --accent-2: #f3dda6; --accent-ink: #031b16; --accent-soft: hsla(41, 62%, 66%, 0.14);
+  --gold: #f3dda6; --gold-soft: hsla(41, 62%, 66%, 0.14);
+  --danger: #f08a8a; --danger-soft: hsla(0, 52%, 44%, 0.22);
+  --success: #7fd1a6; --success-soft: hsla(150, 50%, 50%, 0.16);
+
+  --shadow-sm: 0 2px 10px hsla(160, 100%, 3%, 0.45);
+  --shadow: 0 14px 38px -14px hsla(160, 100%, 2%, 0.8), 0 0 0 1px hsla(41, 56%, 64%, 0.08);
+  --shadow-lg: 0 30px 70px -20px hsla(160, 100%, 2%, 0.85), 0 0 0 1px hsla(41, 56%, 64%, 0.12);
+  --glow: 0 0 36px -6px hsla(41, 70%, 66%, 0.45);
+  --font-display: "League Spartan", "Inter", system-ui, sans-serif;
+}
+
+/* ── Page canvas: deep emerald with soft gold ambient light and a faint grain ── */
+:root[data-theme="festive"] body {
+  background:
+    radial-gradient(900px 560px at 12% -4%, hsla(41, 70%, 66%, 0.10), transparent 62%),
+    radial-gradient(800px 600px at 100% 30%, hsla(152, 55%, 30%, 0.30), transparent 65%),
+    linear-gradient(180deg, #052d22 0%, #04261d 55%, #031b16 100%);
+  background-attachment: fixed;
+}
+:root[data-theme="festive"] ::selection { background: hsla(41, 62%, 66%, 0.35); color: #fff; }
+:root[data-theme="festive"] { scrollbar-color: hsla(41, 56%, 64%, 0.5) var(--bg-deep); }
+
+/* ── Typography ── */
+:root[data-theme="festive"] .grad { background: linear-gradient(100deg, #f3dda6, #d6b56d 50%, #f6e8c2); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme="festive"] .eyebrow { color: var(--champagne); letter-spacing: 0.14em; }
+:root[data-theme="festive"] a { text-decoration-color: hsla(41, 62%, 66%, 0.5); }
+
+/* ── Buttons ── */
+:root[data-theme="festive"] .btn--primary { background: linear-gradient(135deg, #f3dda6, #d6b56d 55%, #c29d52); color: #031b16; border-color: hsla(43, 80%, 80%, 0.7); box-shadow: 0 8px 26px -10px hsla(41, 75%, 62%, 0.75), inset 0 1px 0 hsla(0, 0%, 100%, 0.45); }
+:root[data-theme="festive"] .btn--primary:hover:not(:disabled) { background: linear-gradient(135deg, #f8e8bd, #e0c07a 55%, #cfa95c); color: #031b16; box-shadow: 0 12px 34px -10px hsla(41, 80%, 66%, 0.9), inset 0 1px 0 hsla(0, 0%, 100%, 0.55); }
+:root[data-theme="festive"] .btn--secondary { background: hsla(160, 70%, 8%, 0.55); border-color: var(--line); backdrop-filter: blur(8px); }
+:root[data-theme="festive"] .btn--secondary:hover:not(:disabled) { background: hsla(41, 62%, 66%, 0.12); border-color: var(--hover-border); }
+:root[data-theme="festive"] .btn--outline { color: var(--warm-gold); border-color: var(--hover-border); }
+:root[data-theme="festive"] .btn--outline:hover:not(:disabled) { background: var(--accent-soft); color: #fff; }
+:root[data-theme="festive"] .btn--ghost:hover:not(:disabled) { background: hsla(41, 62%, 66%, 0.12); }
+:root[data-theme="festive"] .btn--danger { background: hsla(0, 52%, 40%, 0.28); border-color: hsla(0, 60%, 60%, 0.5); color: #ffd5d5; }
+:root[data-theme="festive"] .btn--primary.is-loading, :root[data-theme="festive"] .btn--primary:disabled { color: #031b16; }
+
+/* ── Surfaces: glass cards with gold hairlines ── */
+:root[data-theme="festive"] .card,
+:root[data-theme="festive"] .panel,
+:root[data-theme="festive"] .stat,
+:root[data-theme="festive"] .result-card,
+:root[data-theme="festive"] .qcard { background: linear-gradient(180deg, hsla(160, 62%, 15%, 0.78), hsla(160, 70%, 9%, 0.82)); border-color: var(--line); backdrop-filter: blur(10px) saturate(1.15); -webkit-backdrop-filter: blur(10px) saturate(1.15); box-shadow: var(--shadow-sm), inset 0 1px 0 hsla(41, 80%, 85%, 0.08); }
+:root[data-theme="festive"] .card:hover,
+:root[data-theme="festive"] .result-card:hover { border-color: var(--hover-border); }
+:root[data-theme="festive"] .stat__icon { color: var(--champagne); background: var(--accent-soft); }
+
+/* ── Badges ── */
+:root[data-theme="festive"] .badge { background: hsla(160, 70%, 8%, 0.6); border-color: var(--line); color: var(--text-2); }
+:root[data-theme="festive"] .badge--accent, :root[data-theme="festive"] .badge--gold { background: var(--accent-soft); color: var(--warm-gold); border-color: hsla(41, 62%, 66%, 0.5); }
+:root[data-theme="festive"] .badge--success { background: var(--success-soft); color: var(--success); border-color: hsla(150, 50%, 55%, 0.45); }
+:root[data-theme="festive"] .badge--danger { background: var(--danger-soft); color: #ffb3b3; border-color: hsla(0, 60%, 60%, 0.5); }
+
+/* ── Forms ── */
+:root[data-theme="festive"] .input { background: hsla(160, 90%, 5%, 0.7); border-color: var(--line); color: var(--ivory); }
+:root[data-theme="festive"] .input::placeholder { color: #8f8b79; }
+:root[data-theme="festive"] .input:focus-visible { border-color: var(--champagne); box-shadow: 0 0 0 3px hsla(41, 70%, 66%, 0.28); }
+:root[data-theme="festive"] :focus-visible { outline-color: var(--champagne); }
+
+/* ── Dialogs & toasts ── */
+:root[data-theme="festive"] .dialog__panel, :root[data-theme="festive"] .dialog { background: linear-gradient(180deg, #0b4031, #062f24); border-color: var(--hover-border); box-shadow: var(--shadow-lg), 0 0 60px -20px hsla(41, 70%, 66%, 0.35); }
+:root[data-theme="festive"] .toast { background: linear-gradient(180deg, #0b4031, #07372a); border-color: var(--hover-border); }
+
+/* ── Public header / nav / footer ── */
+:root[data-theme="festive"] .site-header.is-scrolled { background: hsla(160, 100%, 6%, 0.8); border-bottom-color: var(--line); }
+:root[data-theme="festive"] .site-nav a:hover { color: var(--warm-gold); }
+.site-header__garland { display: block; width: 100%; height: 24px; color: var(--champagne); pointer-events: none; margin-top: -1px; opacity: .85; }
+.garland__gold { fill: #d6b56d; } .garland__ruby { fill: #a83232; }
+:root[data-theme="festive"] .site-footer { border-top: 1px solid var(--line); background: linear-gradient(180deg, transparent, hsla(160, 100%, 4%, 0.7)); }
+:root[data-theme="festive"] .site-footer::before { content: ""; display: block; height: 1px; background: linear-gradient(90deg, transparent, var(--champagne), transparent); opacity: .6; }
+:root[data-theme="festive"] .whatsapp-float { box-shadow: 0 10px 28px -8px hsla(41, 70%, 60%, 0.5); }
+
+/* ── Landing hero ── */
+:root[data-theme="festive"] .hero__bg { background: radial-gradient(760px 480px at 8% 6%, hsla(41, 75%, 66%, 0.16), transparent 65%), radial-gradient(700px 520px at 88% 42%, hsla(152, 60%, 34%, 0.32), transparent 68%), radial-gradient(520px 340px at 96% 8%, hsla(0, 52%, 50%, 0.10), transparent 65%); }
+:root[data-theme="festive"] .hero::after { background-image: linear-gradient(hsla(41, 56%, 70%, 0.05) 1px, transparent 1px), linear-gradient(90deg, hsla(41, 56%, 70%, 0.05) 1px, transparent 1px); }
+.festive-tagline { margin: 0 0 0.9rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--champagne); display: flex; align-items: center; gap: 0.7rem; }
+.festive-tagline::before, .festive-tagline::after { content: ""; height: 1px; width: 2.2rem; background: linear-gradient(90deg, transparent, var(--champagne)); }
+.festive-tagline::after { transform: scaleX(-1); }
+:root[data-theme="festive"] .hero .display { font-size: clamp(2.3rem, 1.2rem + 4.2vw, 4.4rem); }
+
+/* ── App shell ── */
+:root[data-theme="festive"] .sidebar { background: linear-gradient(180deg, hsla(160, 90%, 6%, 0.96), hsla(160, 100%, 4%, 0.98)); border-right-color: var(--line); }
+:root[data-theme="festive"] .topbar { background: hsla(160, 100%, 5%, 0.78); border-bottom-color: var(--line); backdrop-filter: blur(12px); }
+:root[data-theme="festive"] .side-link:hover { background: hsla(41, 62%, 66%, 0.1); }
+:root[data-theme="festive"] .side-link.is-active, :root[data-theme="festive"] .side-link[aria-current="page"] { background: var(--accent-soft); color: var(--warm-gold); box-shadow: inset 2px 0 0 var(--champagne); }
+:root[data-theme="festive"] .user-chip { border-color: var(--line); }
+:root[data-theme="festive"] .user-chip__avatar { background: linear-gradient(135deg, #f3dda6, #c29d52); color: #031b16; }
+
+/* ── Dashboard welcome ── */
+:root[data-theme="festive"] .welcome { border-color: var(--hover-border); background: linear-gradient(120deg, hsla(160, 70%, 14%, 0.85), hsla(160, 90%, 7%, 0.9)); position: relative; overflow: hidden; }
+:root[data-theme="festive"] .welcome__glow { background: radial-gradient(closest-side, hsla(41, 80%, 70%, 0.28), transparent); }
+:root[data-theme="festive"] .welcome::after { content: ""; position: absolute; inset: 0 0 auto auto; width: 180px; height: 180px; pointer-events: none; opacity: .5; background: radial-gradient(circle at 80% 20%, hsla(41, 80%, 80%, .35) 0 2px, transparent 3px), radial-gradient(circle at 60% 40%, hsla(41, 80%, 80%, .3) 0 1.5px, transparent 2.5px), radial-gradient(circle at 90% 55%, hsla(41, 80%, 80%, .3) 0 1.5px, transparent 2.5px); }
+
+/* ── Auth ── */
+:root[data-theme="festive"] .auth-card { border-color: var(--hover-border); }
+:root[data-theme="festive"] .auth-card-wrap .btn--primary { color: #031b16; }
+:root[data-theme="festive"] .back-link:hover { color: var(--warm-gold); }
+
+/* ── Exam interface: calm and distraction-free. Colour only; no ambient motion, no glass blur. ── */
+:root[data-theme="festive"] .exam-bar { background: #031b16; border-bottom-color: var(--line); }
+:root[data-theme="festive"] .exam-bar__track > * , :root[data-theme="festive"] .exam-bar__progress { background: linear-gradient(90deg, #d6b56d, #f3dda6); }
+:root[data-theme="festive"] .qcard { backdrop-filter: none; -webkit-backdrop-filter: none; background: #06382b; }
+:root[data-theme="festive"] .timer { background: #031b16; border-color: var(--line); color: var(--ivory); }
+:root[data-theme="festive"] .timer.is-warn { border-color: #e9b45a; color: #f5c982; background: hsla(36, 90%, 50%, 0.12); }
+:root[data-theme="festive"] .timer.is-danger { background: #a83232; border-color: #d86a6a; color: #fff; }
+
+/* ── Auth legibility: warm the 3D heart and give the form card a calmer backing ── */
+:root[data-theme="festive"] .auth-heart { filter: sepia(0.55) saturate(1.1) hue-rotate(-12deg) brightness(0.95); }
+:root[data-theme="festive"] .auth-card { background: linear-gradient(180deg, hsla(160, 70%, 9%, 0.82), hsla(160, 90%, 5%, 0.88)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+:root[data-theme="festive"] .back-link { white-space: nowrap; }
+@media (max-width: 640px) { :root[data-theme="festive"] .auth-heart { opacity: 0.5; } :root[data-theme="festive"] .auth-top { gap: 0.6rem; } }

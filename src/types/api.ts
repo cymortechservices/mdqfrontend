@@ -158,3 +158,184 @@ export interface SharedCat {
   totalMarks: number;
   questionCount: number;
 }
+
+export type AmbassadorStatus =
+  | "pending"
+  | "active"
+  | "suspended"
+  | "rejected"
+  | "ended";
+export type CommissionStatus = "held" | "payable" | "paid" | "reversed";
+
+export interface AmbassadorApplicationInput {
+  campus: string;
+  yearOfStudy: string;
+  whatsappNumber: string;
+  payoutMpesaNumber: string;
+  planText: string;
+  termsAccepted: boolean;
+}
+
+export interface CommissionPolicy {
+  cat: number;
+  exam: number;
+  holdDays: number;
+  payoutMinimum: number;
+  payoutDayOfMonth: number;
+  currency: string;
+}
+
+export interface AmbassadorProfile {
+  id: number;
+  status: AmbassadorStatus;
+  campus: string;
+  yearOfStudy: string;
+  whatsappNumber: string;
+  payoutMpesaNumber: string;
+  referralCode: string;
+  referralPath: string;
+  termStartsOn: string | null;
+  termEndsOn: string | null;
+  rejectionReason: string;
+  appliedAt: string | null;
+  reviewedAt: string | null;
+  termsVersion: string;
+}
+
+export interface AmbassadorMonthlySummary {
+  month: string;
+  cat: { payments: number; commission: number };
+  exam: { payments: number; commission: number };
+  statuses: Record<CommissionStatus, number>;
+  commission: number;
+}
+
+export interface AmbassadorPayout {
+  id: number;
+  amount: number;
+  reference: string | null;
+  note: string | null;
+  status: string;
+  commissionCount: number;
+  paidAt: string | null;
+}
+
+export interface AmbassadorDashboard {
+  counts: {
+    signups: number;
+    verifiedStudents: number;
+    payingStudents: number;
+  };
+  commissions: {
+    held: number;
+    payable: number;
+    paid: number;
+    reversed: number;
+    lifetime: number;
+    currency: string;
+  };
+  nextPayout: {
+    amount: number;
+    minimum: number;
+    eligible: boolean;
+    expectedOn: string;
+    note: string;
+  };
+  monthly: AmbassadorMonthlySummary[];
+  payouts: AmbassadorPayout[];
+  policy: CommissionPolicy;
+  asOf: string;
+}
+
+export interface AmbassadorResponse {
+  ambassador: AmbassadorProfile | null;
+  dashboard: AmbassadorDashboard | null;
+}
+
+export interface AdminAmbassador {
+  id: string | number;
+  status: AmbassadorStatus;
+  campus: string | null;
+  yearOfStudy: string | null;
+  referralCode: string;
+  planText: string | null;
+  payoutMpesaNumber: string | null;
+  termStartsOn: string | null;
+  termEndsOn: string | null;
+  rejectionReason: string | null;
+  appliedAt: string | null;
+  reviewedAt: string | null;
+  termsVersion: string | null;
+  userId: string | number;
+  displayName: string | null;
+  studentEmail: string;
+  whatsAppNumber: string | null;
+  emailVerified: boolean;
+  referredSignups: number;
+  heldAmount: number;
+  payableAmount: number;
+  paidAmount: number;
+  reversedAmount: number;
+  commissionCount: number;
+  reversedCount: number;
+}
+
+export interface AdminAmbassadorsResponse {
+  ambassadors: AdminAmbassador[];
+  policy: CommissionPolicy;
+}
+
+export interface CommissionLedgerRow {
+  id: number;
+  ambassador: {
+    id: number;
+    name: string;
+    email: string;
+    phone: string;
+    campus: string;
+    payoutMpesaNumber: string;
+  };
+  referred: {
+    name: string;
+    email: string;
+    phone: string;
+    verified: boolean;
+    joinedAt: string | null;
+  };
+  testType: string;
+  paymentAmount: number;
+  commissionAmount: number;
+  status: CommissionStatus;
+  holdUntil: string | null;
+  paidAt: string | null;
+  createdAt: string;
+  reversedAt: string | null;
+  reversalReason: string;
+  receiptNumber: string | null;
+  payerPhone: string | null;
+  payout: {
+    id: number;
+    reference: string | null;
+    paidAt: string | null;
+  } | null;
+  flags: string[];
+}
+
+export interface CommissionLedgerResponse {
+  commissions: CommissionLedgerRow[];
+  policy: CommissionPolicy;
+}
+
+export interface AmbassadorFraudResponse {
+  windowDays: number;
+  referralAttempts: {
+    reason: string;
+    count: number;
+    lastSeenAt: string | null;
+  }[];
+  blockedAttempts: number;
+  suspicious: CommissionLedgerRow[];
+  unverifiedCommissions: number;
+  exposure: { count: number; amount: number };
+  ledger: CommissionLedgerRow[];
+}

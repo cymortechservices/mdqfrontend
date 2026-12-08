@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ThemeSwitcher } from "../theme/ThemeSwitcher";
 import { Logo } from "../../components/brand/Logo";
 import { Button, ButtonLink } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
@@ -426,6 +427,7 @@ function ExamSession({ exam, startedAt, stream }: { exam: ViewExam; startedAt: n
           </div>
 
           <div className="exam-bar__actions">
+            <ThemeSwitcher variant="compact" className="hide-sm" />
             <div className={`timer ${timerClass}`} role="timer" aria-label="Time remaining">
               <Icon name={remaining <= 120 ? "alertTriangle" : "timer"} size={16} />
               <span>{formatClock(remaining, exam.durationMinutes >= 60)}</span>

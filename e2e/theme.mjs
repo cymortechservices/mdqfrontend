@@ -1,0 +1,43 @@
+// Theme e2e: default, switch, refresh persistence, cross-route, no flash, calm exam route. Run after `npm run build`.
+import path from "node:path";
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { root } from "../scripts/shared.mjs";
+import { createAppServer, readIndex } from "../scripts/server.mjs";
+import { createMockApi } from "../dev/mock-api.mjs";
+const dist = path.join(root, "dist");
+const server = createAppServer({ roots: [dist], getIndexHtml: () => readIndex(path.join(dist, "index.html")), mockApi: createMockApi({ generateMs: 1500 }) });
+await new Promise((r) => server.listen(0, r));
+const base = `http://localhost:${server.address().port}`;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox"] });
+const ok = (n) => console.log("✓", n);
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  await page.goto(base + "/login");
+  assert.equal(await theme(), "festive"); ok("new user defaults to festive");
+  await page.click('[data-theme-option="original"]');
+  assert.equal(await theme(), "original");
+  assert.equal(await page.evaluate(() => localStorage.getItem("mdq-theme")), "original"); ok("switch to Original persists");
+  await page.reload(); assert.equal(await theme(), "original"); ok("restored after refresh");
+  await page.goto(base + "/signup"); assert.equal(await theme(), "original"); ok("kept across routes");
+  const early = await ctx.newPage();
+  await early.addInitScript(() => document.addEventListener("DOMContentLoaded", () => (window.__t = document.documentElement.dataset.theme)));
+  await early.goto(base + "/login"); assert.equal(await early.evaluate(() => window.__t), "original"); ok("no flash: attribute set before app mounts");
+  assert.equal(await page.locator(".festive-atmosphere").count(), 0); ok("no festive particles in Original");
+  await page.click('[data-theme-option="festive"]');
+  await page.goto(base + "/login");
+  await page.fill("input[type=email]", "demo.student@students.uonbi.ac.ke");
+  await page.fill("input[type=password]", "Demo#12345a");
+  await page.click("button[type=submit]"); await page.waitForURL("**/portal");
+  assert.ok(await page.locator(".festive-atmosphere").count() > 0); ok("festive particles on dashboard");
+  assert.match(await page.textContent(".welcome h2"), /Welcome Back, Future Doctor!/); ok("festive dashboard greeting");
+  await page.goto(base + "/?newyear"); await page.waitForSelector(".newyear"); ok("New Year 2027 preview");
+  await page.keyboard.press("Escape"); await page.waitForSelector(".newyear", { state: "detached" }); ok("New Year dismissible");
+  await ctx.close();
+  const rm = await browser.newContext({ reducedMotion: "reduce" });
+  const p2 = await rm.newPage(); await p2.goto(base + "/login");
+  const anim = await p2.evaluate(() => { const s = document.querySelector(".festive-spark"); return s ? getComputedStyle(s).animationName : "none"; });
+  assert.equal(anim, "none"); ok("reduced motion stops particles");
+} finally { await browser.close(); server.close(); }

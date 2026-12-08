@@ -14,7 +14,7 @@
     "preview": "node scripts/preview.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "test:e2e": "node e2e/run.mjs",
+    "test:e2e": "node e2e/run.mjs && node e2e/theme.mjs",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

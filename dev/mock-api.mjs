@@ -2,6 +2,7 @@
 // without the real service. It is NOT part of the production bundle (never imported by src/).
 // All names, scores and questions below are obviously fake fixtures for local testing.
 import { randomUUID } from "node:crypto";
+import { createAmbassadorMock } from "./mock-ambassador.mjs";
 
 const json = (res, status, body, headers = {}) => {
   res.writeHead(status, { "Content-Type": "application/json", ...headers });
@@ -48,6 +49,8 @@ function makeExam(type, subject = "Pharmacology", year = "3") {
 
 export function createMockApi({ generateMs = Number(process.env.MOCK_GENERATE_MS ?? 2500) } = {}) {
   const sessions = new Set();
+  const sessionEmail = new Map();
+  const ambassadorMock = createAmbassadorMock({ json, readBody });
   const state = {
     user: { id: 1, studentEmail: "demo.student@students.uonbi.ac.ke", whatsAppNumber: "+254700000000", createdAt: "2026-09-20T08:00:00Z", emailVerified: true },
     trials: { cat: true, exam: true },
@@ -86,6 +89,7 @@ export function createMockApi({ generateMs = Number(process.env.MOCK_GENERATE_MS
       if (b.password !== "Demo#12345a" && !String(b.studentEmail).startsWith("admin")) return json(res, 401, { error: "Incorrect email or password." }), true;
       const id = (String(b.studentEmail).startsWith("admin") ? "admin" : "user") + randomUUID();
       sessions.add(id);
+      sessionEmail.set(id, String(b.studentEmail).trim().toLowerCase());
       return json(res, 200, { ok: true }, setCookie(id)), true;
     }
     if (p === "/logout" && m === "POST") { sessions.delete(sid(req)); return json(res, 200, { ok: true }, setCookie("")), true; }
@@ -216,6 +220,9 @@ export function createMockApi({ generateMs = Number(process.env.MOCK_GENERATE_MS
       state.users = state.users.filter((u) => String(u.id) !== del[1]);
       return json(res, 200, { ok: true }), true;
     }
+
+    // ---- Ambassador programme (stateful, see dev/mock-ambassador.mjs) ----
+    if (await ambassadorMock(req, res, { p, url, m, session: { authed: authed(req), admin: isAdmin(req), email: sessionEmail.get(sid(req)) ?? "" } })) return true;
     return json(res, 404, { error: `Mock API: no route for ${m} ${p}` }), true;
   };
 }

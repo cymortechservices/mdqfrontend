@@ -21,6 +21,7 @@ export function AuthCard({
       <header className="auth-card__head">
         {icon ? (
           <span className="auth-card__icon">
+            <i className="auth-card__pulse" aria-hidden="true" />
             <Icon name={icon} size={24} />
           </span>
         ) : null}

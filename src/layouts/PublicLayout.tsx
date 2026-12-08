@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Logo } from "../components/brand/Logo";
 import { ButtonLink } from "../components/ui/Button";
 import { Icon, WhatsAppIcon } from "../components/ui/Icon";
+import { ThemeSwitcher } from "../features/theme/ThemeSwitcher";
+import { StarDivider } from "../features/theme/FestiveDecor";
+import { Garland } from "../features/theme/FestiveAtmosphere";
 import { Link, useLocation } from "../lib/router";
 import { SITE } from "../lib/config";
 
@@ -83,6 +86,7 @@ function Header() {
           </ul>
         </nav>
         <div className="site-header__actions">
+          <ThemeSwitcher variant="compact" />
           <ButtonLink to="/login" variant="ghost" size="sm" className="hide-sm">
             Log in
           </ButtonLink>
@@ -102,6 +106,7 @@ function Header() {
           </button>
         </div>
       </div>
+      <Garland className="festive-only site-header__garland" />
       <div id="mobile-nav" ref={panelRef} className={`mobile-nav ${open ? "is-open" : ""}`} hidden={!open}>
         <nav aria-label="Mobile navigation">
           <ul>
@@ -115,6 +120,10 @@ function Header() {
             ))}
           </ul>
         </nav>
+        <div className="mobile-nav__theme">
+          <span>Theme</span>
+          <ThemeSwitcher />
+        </div>
         <div className="mobile-nav__cta">
           <ButtonLink to="/login" variant="secondary" block>
             Log in
@@ -178,6 +187,8 @@ export function Footer() {
           </div>
         </nav>
       </div>
+      <StarDivider className="site-footer__divider" />
+      <p className="site-footer__greeting festive-only">Wishing you a joyful festive season and a successful 2027. Learn. Celebrate. Excel.</p>
       <div className="site-footer__bottom">
         <p>© 2026 {SITE.owner}. All rights reserved.</p>
         <p>MDQ is an educational study aid, not a medical service.</p>

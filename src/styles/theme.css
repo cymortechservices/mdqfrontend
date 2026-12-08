@@ -1,0 +1,14 @@
+/* Theme switcher: neutral, token-based, looks right in both themes. */
+.theme-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-deep); }
+.theme-switch__opt { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 32px; padding: 0 0.7rem; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 0.82rem; font-weight: 650; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.theme-switch__opt:hover { color: var(--text); }
+.theme-switch__opt.is-active { background: var(--accent-soft); color: var(--accent-2); box-shadow: inset 0 0 0 1px var(--hover-border); }
+.theme-switch__opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-switch__dot { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 1px solid hsla(0, 0%, 100%, 0.4); }
+.theme-switch__dot[data-dot="festive"] { background: radial-gradient(circle at 35% 30%, #f3dda6, #d6b56d 55%, #a83232); }
+.theme-switch__dot[data-dot="original"] { background: radial-gradient(circle at 35% 30%, hsl(160, 75%, 62%), hsl(152, 70%, 40%)); }
+.theme-switch--compact .theme-switch__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.theme-switch--compact .theme-switch__opt { padding: 0 0.55rem; }
+.topbar__right, .auth-top__right { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+.mobile-nav__theme { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; color: var(--text-2); font-size: 0.9rem; }
+@media (max-width: 380px) { .theme-switch--compact .theme-switch__opt { padding: 0 0.4rem; } }

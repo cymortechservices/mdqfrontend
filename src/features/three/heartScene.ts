@@ -293,6 +293,8 @@ export interface HeartSceneOptions {
   mode: HeartMode;
   /** Mobile / low-end: fewer particles, lower pixel ratio, lighter geometry. */
   lowPower: boolean;
+  /** Multiplies the squash-and-stretch of each heartbeat (1 = homepage default). */
+  beatGain?: number;
   onContextLost?: () => void;
 }
 
@@ -316,7 +318,7 @@ export function hasWebGL(): boolean {
   }
 }
 
-export function createHeartScene({ canvas, mode, lowPower, onContextLost }: HeartSceneOptions): HeartScene | null {
+export function createHeartScene({ canvas, mode, lowPower, beatGain = 1, onContextLost }: HeartSceneOptions): HeartScene | null {
   // Probe first so a device without WebGL falls back silently (three.js would otherwise log errors).
   if (!hasWebGL()) return null;
   let renderer: WebGLRenderer;
@@ -553,7 +555,7 @@ export function createHeartScene({ canvas, mode, lowPower, onContextLost }: Hear
   };
 
   const applyHeartTransform = (opts: { y: number; z: number; scale: number; beat: number; rotY: number; tiltX: number }) => {
-    const squeeze = 1 + opts.beat * 0.035;
+    const squeeze = 1 + opts.beat * 0.035 * beatGain;
     heartGroup.position.set(0, opts.y, opts.z);
     heartGroup.scale.setScalar(opts.scale * squeeze);
     heartGroup.rotation.set(opts.tiltX, opts.rotY, 0);

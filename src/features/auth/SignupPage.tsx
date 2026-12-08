@@ -7,6 +7,7 @@ import { Link, useNavigate, useSearchParams } from "../../lib/router";
 import { errorMessage, request } from "../../lib/api";
 import { SHARED_CAT_PARAM_PATTERN } from "../../lib/config";
 import { usePageMeta } from "../../lib/meta";
+import { captureReferralFromSearch } from "../../lib/referral";
 import {
   PASSWORD_MAX,
   PASSWORD_REQUIREMENTS,
@@ -23,18 +24,30 @@ import { AuthCard } from "./AuthParts";
 type Field = "email" | "whatsapp" | "password" | "confirm";
 
 export default function SignupPage() {
-  usePageMeta({ title: "Create your account | MDQ", path: "/signup", description: "Create your MDQ account with your student email and get a free CAT and a free full exam." });
+  usePageMeta({
+    title: "Create your account | MDQ",
+    path: "/signup",
+    description:
+      "Create your MDQ account with your student email and get a free CAT and a free full exam.",
+  });
   const params = useSearchParams();
   const navigate = useNavigate();
   const sharedCat = params.get("sharedCat");
-  const validShared = sharedCat && SHARED_CAT_PARAM_PATTERN.test(sharedCat) ? sharedCat : null;
+  const validShared =
+    sharedCat && SHARED_CAT_PARAM_PATTERN.test(sharedCat) ? sharedCat : null;
 
-  const [values, setValues] = useState({ email: "", whatsapp: "", password: "", confirm: "" });
+  const [values, setValues] = useState({
+    email: "",
+    whatsapp: "",
+    password: "",
+    confirm: "",
+  });
   const [errors, setErrors] = useState<FieldErrors<Field>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const set = (key: Field) => (event: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: event.target.value }));
+  const set = (key: Field) => (event: { target: { value: string } }) =>
+    setValues((v) => ({ ...v, [key]: event.target.value }));
   const checks = checkPassword(values.password.trim());
 
   const onSubmit = async (event: FormEvent) => {
@@ -48,19 +61,27 @@ export default function SignupPage() {
     }
     setErrors({});
     // Payload identical to the original signup.js: { studentEmail, whatsAppNumber, password }.
+    const referralCode = captureReferralFromSearch(params.toString());
     const payload = {
       studentEmail: checkStudentEmail(values.email).clean,
       whatsAppNumber: checkWhatsApp(values.whatsapp).clean,
       password: values.password.trim(),
+      ...(referralCode ? { referralCode } : {}),
     };
     setBusy(true);
     try {
-      const result = await request<{ error?: string; emailStatus?: string }>("/signup", { method: "POST", json: payload });
+      const result = await request<{ error?: string; emailStatus?: string }>(
+        "/signup",
+        { method: "POST", json: payload },
+      );
       if (!result.ok) {
         setFormError(result.data.error || "Could not create your account.");
         return;
       }
-      const query = new URLSearchParams({ email: payload.studentEmail, created: "1" });
+      const query = new URLSearchParams({
+        email: payload.studentEmail,
+        created: "1",
+      });
       if (validShared) query.set("sharedCat", validShared);
       query.set("emailStatus", result.data.emailStatus || "sending");
       navigate(`/verify-email?${query.toString()}`);
@@ -78,7 +99,16 @@ export default function SignupPage() {
       subtitle="Use your student email. After you verify it, your first CAT and full exam are free."
       footer={
         <p>
-          Already have an account? <Link to={validShared ? `/login?sharedCat=${encodeURIComponent(validShared)}` : "/login"}>Log in</Link>
+          Already have an account?{" "}
+          <Link
+            to={
+              validShared
+                ? `/login?sharedCat=${encodeURIComponent(validShared)}`
+                : "/login"
+            }
+          >
+            Log in
+          </Link>
         </p>
       }
     >
@@ -94,7 +124,11 @@ export default function SignupPage() {
           value={values.email}
           onChange={set("email")}
           onBlur={() => {
-            if (values.email.trim() && !checkStudentEmail(values.email).valid) setErrors((e) => ({ ...e, email: "You must use your student email" }));
+            if (values.email.trim() && !checkStudentEmail(values.email).valid)
+              setErrors((e) => ({
+                ...e,
+                email: "You must use your student email",
+              }));
             else setErrors((e) => ({ ...e, email: undefined }));
           }}
           error={errors.email}
@@ -132,7 +166,9 @@ export default function SignupPage() {
               <li key={req.key} className={met ? "is-met" : ""}>
                 <Icon name={met ? "checkCircle" : "circle"} size={15} />
                 <span>{req.label}</span>
-                <span className="sr-only">{met ? " (met)" : " (not met yet)"}</span>
+                <span className="sr-only">
+                  {met ? " (met)" : " (not met yet)"}
+                </span>
               </li>
             );
           })}
@@ -148,11 +184,19 @@ export default function SignupPage() {
           error={errors.confirm}
           required
         />
-        <Button type="submit" size="lg" block loading={busy} iconRight="arrowRight">
+        <Button
+          type="submit"
+          size="lg"
+          block
+          loading={busy}
+          iconRight="arrowRight"
+        >
           {busy ? "Creating your account…" : "Create account"}
         </Button>
         <p className="legal-note">
-          By creating an account you agree to the <Link to="/terms">Terms of Service</Link> and <Link to="/privacy-policy">Privacy Policy</Link>.
+          By creating an account you agree to the{" "}
+          <Link to="/terms">Terms of Service</Link> and{" "}
+          <Link to="/privacy-policy">Privacy Policy</Link>.
         </p>
       </form>
     </AuthCard>

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { SantaHat } from "../features/theme/FestiveDecor";
+import { ThemeSwitcher } from "../features/theme/ThemeSwitcher";
 import { Logo } from "../components/brand/Logo";
 import { Icon, type IconName } from "../components/ui/Icon";
 import { Dialog } from "../components/ui/Dialog";
@@ -22,10 +24,21 @@ const PRIMARY: NavItem[] = [
   { to: "/examroom", label: "Exam Room", icon: "graduationCap" },
   { to: "/performance", label: "Performance", icon: "chartLine" },
   { to: "/leaderboard", label: "Leaderboard", icon: "trophy" },
+  { to: "/ambassador", label: "Ambassador", icon: "user" },
 ];
-const SECONDARY: NavItem[] = [{ to: "/profile", label: "Profile", icon: "userRound" }];
+const SECONDARY: NavItem[] = [
+  { to: "/profile", label: "Profile", icon: "userRound" },
+];
 
-function NavLinkItem({ item, collapsed, active }: { item: NavItem; collapsed: boolean; active: boolean }) {
+function NavLinkItem({
+  item,
+  collapsed,
+  active,
+}: {
+  item: NavItem;
+  collapsed: boolean;
+  active: boolean;
+}) {
   return (
     <Link
       to={item.to}
@@ -39,11 +52,19 @@ function NavLinkItem({ item, collapsed, active }: { item: NavItem; collapsed: bo
   );
 }
 
-export function AppLayout({ title, children }: { title: string; children: ReactNode }) {
+export function AppLayout({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const isMobile = useMediaQuery("(max-width: 900px)");
-  const [collapsed, setCollapsed] = useState(() => safeGet(KEYS.sidebar) === "collapsed");
+  const [collapsed, setCollapsed] = useState(
+    () => safeGet(KEYS.sidebar) === "collapsed",
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -67,7 +88,11 @@ export function AppLayout({ title, children }: { title: string; children: ReactN
         return;
       }
       if (event.key === "Tab" && sidebarRef.current) {
-        const focusable = Array.from(sidebarRef.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled])"));
+        const focusable = Array.from(
+          sidebarRef.current.querySelectorAll<HTMLElement>(
+            "a[href],button:not([disabled])",
+          ),
+        );
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
         if (!first || !last) return;
@@ -102,7 +127,9 @@ export function AppLayout({ title, children }: { title: string; children: ReactN
   };
 
   return (
-    <div className={`app-shell ${isCollapsed ? "is-collapsed" : ""} ${drawerOpen ? "drawer-open" : ""}`}>
+    <div
+      className={`app-shell ${isCollapsed ? "is-collapsed" : ""} ${drawerOpen ? "drawer-open" : ""}`}
+    >
       <SkipLink />
       <aside
         ref={sidebarRef}
@@ -115,7 +142,12 @@ export function AppLayout({ title, children }: { title: string; children: ReactN
         <div className="sidebar__top">
           <Logo iconOnly={isCollapsed} compact to="/portal" />
           {isMobile ? (
-            <button type="button" className="icon-btn" onClick={() => setDrawerOpen(false)} aria-label="Close navigation">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close navigation"
+            >
               <Icon name="x" size={20} />
             </button>
           ) : null}
@@ -123,15 +155,30 @@ export function AppLayout({ title, children }: { title: string; children: ReactN
 
         <nav className="sidebar__nav" aria-label="Main">
           {PRIMARY.map((item) => (
-            <NavLinkItem key={item.to} item={item} collapsed={isCollapsed} active={pathname === item.to} />
+            <NavLinkItem
+              key={item.to}
+              item={item}
+              collapsed={isCollapsed}
+              active={pathname === item.to}
+            />
           ))}
         </nav>
 
         <div className="sidebar__bottom">
           {SECONDARY.map((item) => (
-            <NavLinkItem key={item.to} item={item} collapsed={isCollapsed} active={pathname === item.to} />
+            <NavLinkItem
+              key={item.to}
+              item={item}
+              collapsed={isCollapsed}
+              active={pathname === item.to}
+            />
           ))}
-          <button type="button" className="side-link side-link--button" onClick={() => setConfirmLogout(true)} title={isCollapsed ? "Log out" : undefined}>
+          <button
+            type="button"
+            className="side-link side-link--button"
+            onClick={() => setConfirmLogout(true)}
+            title={isCollapsed ? "Log out" : undefined}
+          >
             <Icon name="logOut" size={20} />
             <span className="side-link__label">Log out</span>
           </button>
@@ -145,13 +192,21 @@ export function AppLayout({ title, children }: { title: string; children: ReactN
               title={isCollapsed ? "Expand sidebar" : undefined}
             >
               <Icon name="panelLeft" size={20} />
-              <span className="side-link__label">{collapsed ? "Expand" : "Collapse"}</span>
+              <span className="side-link__label">
+                {collapsed ? "Expand" : "Collapse"}
+              </span>
             </button>
           ) : null}
         </div>
       </aside>
 
-      <button type="button" className="drawer-backdrop" aria-label="Close navigation" tabIndex={-1} onClick={() => setDrawerOpen(false)} />
+      <button
+        type="button"
+        className="drawer-backdrop"
+        aria-label="Close navigation"
+        tabIndex={-1}
+        onClick={() => setDrawerOpen(false)}
+      />
 
       <div className="app-main">
         <header className="topbar">
@@ -175,15 +230,23 @@ export function AppLayout({ title, children }: { title: string; children: ReactN
               <h1 className="topbar__title">{title}</h1>
             </div>
           </div>
-          <Link to="/profile" className="user-chip" aria-label={`Your profile, signed in as ${name}`}>
+          <div className="topbar__right">
+          <ThemeSwitcher variant="compact" />
+          <Link
+            to="/profile"
+            className="user-chip"
+            aria-label={`Your profile, signed in as ${name}`}
+          >
             <span className="user-chip__avatar" aria-hidden="true">
               {initialsFor(user)}
+              <SantaHat className="santa-hat--chip" />
             </span>
             <span className="user-chip__text">
               <strong>{name}</strong>
               <span>{user?.studentEmail}</span>
             </span>
           </Link>
+          </div>
         </header>
         <main id="main-content" tabIndex={-1} className="app-content">
           {children}
@@ -198,10 +261,19 @@ export function AppLayout({ title, children }: { title: string; children: ReactN
         size="sm"
         footer={
           <>
-            <Button variant="ghost" onClick={() => setConfirmLogout(false)} disabled={loggingOut}>
+            <Button
+              variant="ghost"
+              onClick={() => setConfirmLogout(false)}
+              disabled={loggingOut}
+            >
               Stay signed in
             </Button>
-            <Button variant="danger" onClick={() => void doLogout()} loading={loggingOut} iconLeft="logOut">
+            <Button
+              variant="danger"
+              onClick={() => void doLogout()}
+              loading={loggingOut}
+              iconLeft="logOut"
+            >
               Log out
             </Button>
           </>

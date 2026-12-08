@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTheme } from "../theme/ThemeProvider";
 import { Alert, Badge, EmptyState, Meter, Skeleton } from "../../components/ui/Feedback";
 import { Button, ButtonLink } from "../../components/ui/Button";
 import { Icon } from "../../components/ui/Icon";
@@ -97,7 +98,8 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const { data, error, loading, reload } = useAsync(loadDashboard, []);
 
-  const greeting = `${getGreeting()}, ${lastNameFromEmail(user?.studentEmail)}.`;
+  const { isFestive } = useTheme();
+  const greeting = isFestive ? "Welcome Back, Future Doctor!" : `${getGreeting()}, ${lastNameFromEmail(user?.studentEmail)}.`;
   const summary = data ? summarize(data.records) : null;
   const done = data ? completedRecords(data.records) : [];
   const latest = done.slice(0, 4);
@@ -113,6 +115,11 @@ export default function DashboardPage() {
           <h2 className="h1" aria-live="polite">
             {error ? "Your overview could not be loaded." : greeting}
           </h2>
+          {isFestive ? (
+            <p className="muted">
+              Make this festive season count. Every question you practise brings you closer to excellence.
+            </p>
+          ) : null}
           <p className="muted">
             {done.length
               ? "Every attempt shows you something. Pick up where you left off."

@@ -7,10 +7,15 @@ import { Button } from "../components/ui/Button";
 import { AuthProvider } from "../features/auth/AuthContext";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { Intro } from "../features/intro/Intro";
+import { FestiveIntro } from "../features/intro/FestiveIntro";
+import { useTheme } from "../features/theme/ThemeProvider";
 import { PublicLayout } from "../layouts/PublicLayout";
 import { AuthLayout } from "../layouts/AuthLayout";
 import { AppLayout } from "../layouts/AppLayout";
 import { AdminLayout } from "../layouts/AdminLayout";
+import { ThemeProvider } from "../features/theme/ThemeProvider";
+import { FestiveAtmosphere } from "../features/theme/FestiveAtmosphere";
+import { NewYearTransition } from "../features/theme/NewYearTransition";
 import { matchRoute, type RouteDef } from "./routes";
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -82,6 +87,7 @@ function AppRoutes() {
   // The cinematic intro plays once per browser session when a visitor ENTERS the site on the homepage
   // (see lib/introState.ts). Internal navigation and reloads within the session never replay it; `?intro` does.
   const introActive = useIntroActive();
+  const { isFestive } = useTheme();
 
   // Move focus to the new page's main region after in-app navigation (not on first load, not for #anchors).
   const firstRender = useRef(true);
@@ -99,7 +105,9 @@ function AppRoutes() {
       <div id="app-root" {...(introActive ? { inert: true, "aria-hidden": true } : {})}>
         {renderRoute(route, pathname)}
       </div>
-      {introActive ? <Intro onDone={endIntro} /> : null}
+      <FestiveAtmosphere />
+      <NewYearTransition />
+      {introActive ? isFestive ? <FestiveIntro onDone={endIntro} /> : <Intro onDone={endIntro} /> : null}
     </>
   );
 }
@@ -107,13 +115,15 @@ function AppRoutes() {
 export function App() {
   return (
     <ErrorBoundary>
-      <Router>
-        <ToastProvider>
-          <AuthProvider>
-            <AppRoutes />
-          </AuthProvider>
-        </ToastProvider>
-      </Router>
+      <ThemeProvider>
+        <Router>
+          <ToastProvider>
+            <AuthProvider>
+              <AppRoutes />
+            </AuthProvider>
+          </ToastProvider>
+        </Router>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

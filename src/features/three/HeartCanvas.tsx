@@ -36,7 +36,7 @@ export function HeartFallback({ className = "" }: { className?: string }) {
  * canvas is near the viewport. The render loop pauses while off-screen or in a background tab, runs a
  * single still frame under prefers-reduced-motion, and everything is disposed on unmount.
  */
-export function HeartCanvas({ className = "" }: { className?: string }) {
+export function HeartCanvas({ className = "", beatGain = 1 }: { className?: string; beatGain?: number }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const introActive = useIntroActive();
@@ -80,7 +80,7 @@ export function HeartCanvas({ className = "" }: { className?: string }) {
       loadHeartScene()
         .then((mod) => {
           if (disposed) return;
-          scene = mod.createHeartScene({ canvas: cv, mode: "hero", lowPower: low, onContextLost: () => setState("failed") });
+          scene = mod.createHeartScene({ canvas: cv, mode: "hero", lowPower: low, beatGain, onContextLost: () => setState("failed") });
           if (!scene) {
             setState("failed");
             return;

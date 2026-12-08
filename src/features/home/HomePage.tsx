@@ -1,4 +1,6 @@
 import { useRef, type ReactNode } from "react";
+import { SantaHat, Wreath } from "../theme/FestiveDecor";
+import { useTheme } from "../theme/ThemeProvider";
 import { ButtonLink } from "../../components/ui/Button";
 import { Accordion, Badge } from "../../components/ui/Feedback";
 import { Icon, type IconName } from "../../components/ui/Icon";
@@ -172,6 +174,7 @@ export default function HomePage() {
     ogDescription: "You've read the notes. Can you recall them under pressure? Take a free CAT and find your blindspots before the examiner does.",
   });
 
+  const { isFestive } = useTheme();
   const page = useRef<HTMLDivElement>(null);
   const flow = useRef<HTMLOListElement>(null);
   useTiltDelegation(page);
@@ -186,20 +189,30 @@ export default function HomePage() {
             <Badge tone="accent" icon="heartPulse">
               Built for Kenyan MBChB students
             </Badge>
+            {isFestive ? <p className="festive-tagline">Learn. Celebrate. Excel.</p> : null}
             <h1 id="hero-title" className="display">
-              Know what you know.{" "}
-              <Typewriter segments={[{ text: "Find what you don’t.", className: "grad" }, { text: " Walk into your exams prepared." }]} />
+              {isFestive ? (
+                <>
+                  This Christmas, Give Your Medical Journey a <span className="grad">Reason to Shine.</span>
+                </>
+              ) : (
+                <>
+                  Know what you know.{" "}
+                  <Typewriter segments={[{ text: "Find what you don’t.", className: "grad" }, { text: " Walk into your exams prepared." }]} />
+                </>
+              )}
             </h1>
             <p className="lead hero__lead">
-              MDQ helps you practise with CATs and full exams, see your knowledge gaps, and track how every attempt goes, with structured assessment and
-              performance feedback.
+              {isFestive
+                ? "Study smarter. Practice harder. Become the medical professional you’re working towards."
+                : "MDQ helps you practise with CATs and full exams, see your knowledge gaps, and track how every attempt goes, with structured assessment and performance feedback."}
             </p>
             <div className="hero__cta">
               <ButtonLink to="/signup" size="lg" iconRight="arrowRight">
-                Start practising
+                {isFestive ? "Start Your MDQ Journey" : "Start practising"}
               </ButtonLink>
               <ButtonLink to="/#how-it-works" variant="secondary" size="lg">
-                Explore how it works
+                {isFestive ? "Explore MDQ" : "Explore how it works"}
               </ButtonLink>
             </div>
             <p className="hero__note">
@@ -215,8 +228,10 @@ export default function HomePage() {
             <div className="stage">
               <div className="stage__halo" />
               <div className="stage__ring" />
+              <Wreath className="stage__wreath" />
               <div className="orbit">
                 <HeartCanvas />
+                <SantaHat className="stage__hat" />
                 <div className="orbit__tilt">
                   <ul className="orbit__spin">
                     {HERO_PANELS.map((featureIndex, i) => {

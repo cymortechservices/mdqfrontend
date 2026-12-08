@@ -34,11 +34,13 @@ export interface StreamState {
   done: boolean;
   /** The connection closed normally (no network error). */
   ended: boolean;
+  /** The terminal `assessment` frame arrived: it IS the persisted exam (with the marking scheme) and is authoritative. */
+  final: boolean;
   error: string | null;
 }
 
 export function newStreamState(defaults: Partial<ExamPayload> = {}): StreamState {
-  return { meta: { ...defaults }, mcqs: [], saqs: [], essay: [], expected: null, done: false, ended: false, error: null };
+  return { meta: { ...defaults }, mcqs: [], saqs: [], essay: [], expected: null, done: false, ended: false, final: false, error: null };
 }
 
 export const receivedCount = (state: StreamState): number => state.mcqs.length + state.saqs.length + state.essay.length;
@@ -57,6 +59,16 @@ function addUnique<T extends { id?: string | number }>(target: T[], items: T[]) 
     if (!isObject(item)) continue;
     if (item.id !== undefined && target.some((existing) => existing.id === item.id)) continue;
     target.push(item);
+  }
+}
+
+/** Like addUnique, but a later copy of the same id replaces the earlier one (the terminal frame carries the answer keys). */
+function upsert<T extends { id?: string | number }>(target: T[], items: T[]) {
+  for (const item of items) {
+    if (!isObject(item)) continue;
+    const at = item.id === undefined ? -1 : target.findIndex((existing) => existing.id === item.id);
+    if (at >= 0) target[at] = { ...target[at], ...item };
+    else target.push(item);
   }
 }
 
@@ -105,6 +117,16 @@ export function applyMessage(state: StreamState, eventName: string, message: unk
     addUnique(state.essay, asList<RawEssay>(inner.essay));
     for (const key of META_KEYS) if (key !== "type" && inner[key] !== undefined && inner[key] !== null) (state.meta as Record<string, unknown>)[key] = inner[key];
   }
+  if (event === "assessment") {
+    // The backend's terminal frame: the persisted exam itself. Authoritative, complete, and it carries the marking scheme
+    // that the preview chunks deliberately omitted, so it replaces what the preview delivered.
+    const exam = isObject(message.exam) ? (message.exam as Record<string, any>) : message;
+    upsert(state.mcqs, asList<RawMcq>(exam.mcqs));
+    upsert(state.saqs, asList<RawSaq>(exam.saqs));
+    upsert(state.essay, asList<RawEssay>(exam.essay));
+    state.final = true;
+    state.done = true;
+  }
   if (DONE_EVENTS.has(event) || message.done === true) state.done = true;
   if (!isError && receivedCount(state) > before) state.error = null;
 }
@@ -117,13 +139,13 @@ export function applyMessage(state: StreamState, eventName: string, message: unk
 export function finishStream(state: StreamState, fallbackType: string): ExamPayload {
   const received = receivedCount(state);
   const target = state.expected ?? PROMISED_QUESTIONS[fallbackType] ?? null;
-  const short = target !== null && received < target;
+  const short = !state.final && target !== null && received < target;
   const complete = received > 0 && !short && (state.done || state.ended);
   if (!complete) {
     if (state.error) throw new Error(state.error);
     throw new Error(
       received > 0
-        ? `Only ${received} of ${target ?? "all"} questions arrived before the connection ended.`
+        ? `Only ${received} of ${target ?? "all"} questions arrived — the connection ended before your assessment was complete.`
         : "The assessment ended before any questions were ready. Please try again.",
     );
   }
@@ -157,11 +179,13 @@ export function drainEvents(buffer: string): { events: SseEvent[]; rest: string 
   const events: SseEvent[] = [];
   let name = "";
   let pending: string[] = [];
+  let delivered = false; // the frame's data was already emitted live, so its blank line must not emit again
   const flush = () => {
     if (pending.length) events.push({ event: name, data: pending.join("\n") });
-    else if (name) events.push({ event: name, data: "" });
+    else if (name && !delivered) events.push({ event: name, data: "" });
     pending = [];
     name = "";
+    delivered = false;
   };
   const isJson = (text: string) => {
     try {
@@ -183,14 +207,14 @@ export function drainEvents(buffer: string): { events: SseEvent[]; rest: string 
       const payload = line.slice(5).replace(/^ /, "");
       if (!pending.length && (isJson(payload) || payload === "[DONE]")) {
         events.push({ event: name, data: payload }); // complete on its own: deliver now
-        // keep `name` until the blank line, like the spec says
+        delivered = true; // keep `name` until the blank line, like the spec says
       } else pending.push(payload);
     } else if (line.trimStart().startsWith("{") && isJson(line)) {
       events.push({ event: name, data: line }); // bare NDJSON line
     }
   }
   // Lines of an unfinished frame (no blank line yet) stay buffered by giving them back.
-  const unfinished = pending.length || name ? [name ? `event: ${name}` : "", ...pending.map((p) => `data: ${p}`)].filter(Boolean).join("\n") + "\n" : "";
+  const unfinished = pending.length || (name && !delivered) ? [name ? `event: ${name}` : "", ...pending.map((p) => `data: ${p}`)].filter(Boolean).join("\n") + "\n" : "";
   return { events, rest: unfinished + rest };
 }
 
@@ -256,7 +280,7 @@ export async function requestAssessment(
   const decoder = new TextDecoder();
   let buffer = "";
   const target = () => state.expected ?? PROMISED_QUESTIONS[opts.fallbackType] ?? null;
-  const isComplete = () => state.done && !(target() !== null && receivedCount(state) < target()!);
+  const isComplete = () => state.done && (state.final || !(target() !== null && receivedCount(state) < target()!));
 
   const handle = (events: SseEvent[]) => {
     for (const { event, data } of events) {
@@ -284,14 +308,14 @@ export async function requestAssessment(
   const GRACE_AFTER_DONE_MS = 15000;
   const readNext = async (): Promise<ReadableStreamReadResult<Uint8Array>> => {
     if (!state.done) return reader.read();
-    let timer = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const idle = new Promise<ReadableStreamReadResult<Uint8Array>>((resolve) => {
-      timer = window.setTimeout(() => resolve({ done: true, value: undefined }), GRACE_AFTER_DONE_MS);
+      timer = globalThis.setTimeout(() => resolve({ done: true, value: undefined }), GRACE_AFTER_DONE_MS);
     });
     try {
       return await Promise.race([reader.read(), idle]);
     } finally {
-      window.clearTimeout(timer);
+      globalThis.clearTimeout(timer);
     }
   };
 

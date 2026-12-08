@@ -1,0 +1,14 @@
+/*
+ * ORIGINAL THEME
+ * The Original MDQ palette is defined, unchanged, in tokens.css (:root). It is the base layer, so
+ * `[data-theme="original"]` needs no overrides: it simply does not receive festive.css rules.
+ * This file only hides festive-only decoration and keeps the declaration explicit.
+ */
+:root[data-theme="original"] { color-scheme: dark; }
+:root[data-theme="original"] .festive-only,
+:root[data-theme="original"] .festive-atmosphere,
+:root[data-theme="original"] .newyear { display: none !important; }
+:root:not([data-theme="festive"]) .festive-only { display: none; }
+/* Copy variants: festive and original text live side by side in the markup; only one shows. */
+:root[data-theme="original"] .copy-festive { display: none !important; }
+:root[data-theme="festive"] .copy-original { display: none !important; }

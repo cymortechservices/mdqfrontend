@@ -1,0 +1,49 @@
+/* Festive atmosphere: golden particles, ambient glow, hover shimmer, page transition, New Year 2027.
+   transform/opacity only; all of it is switched off under prefers-reduced-motion and on calm (exam) routes. */
+.festive-atmosphere { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; contain: strict; }
+.festive-atmosphere__glow { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(60px); opacity: 0.5; animation: glow-drift 28s ease-in-out infinite alternate; }
+.festive-atmosphere__glow--a { left: -20vmax; top: -22vmax; background: radial-gradient(closest-side, hsla(41, 75%, 66%, 0.16), transparent); }
+.festive-atmosphere__glow--b { right: -24vmax; bottom: -26vmax; background: radial-gradient(closest-side, hsla(0, 52%, 46%, 0.12), transparent); animation-delay: -12s; }
+.festive-spark { position: absolute; left: var(--l); bottom: -12px; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fff6d8 0%, #f3dda6 40%, rgba(214, 181, 109, 0) 72%); box-shadow: 0 0 8px 1px hsla(43, 90%, 75%, 0.55); opacity: 0; animation: spark-rise var(--d) linear var(--delay) infinite; }
+@keyframes spark-rise { 0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; } 10% { opacity: var(--o); } 50% { transform: translate3d(calc(var(--x) * 0.5px), -55vh, 0) scale(1); } 90% { opacity: var(--o); } 100% { transform: translate3d(calc(var(--x) * 1px), -112vh, 0) scale(0.7); opacity: 0; } }
+@keyframes glow-drift { to { transform: translate3d(6vmax, 4vmax, 0) scale(1.08); } }
+/* Keep real content above the particle layer. */
+#app-root { position: relative; z-index: 1; }
+
+/* Card / button interactions */
+:root[data-theme="festive"] .card, :root[data-theme="festive"] .result-card, :root[data-theme="festive"] .stat { transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.3s; }
+:root[data-theme="festive"] .result-card:hover, :root[data-theme="festive"] .stat:hover { transform: translateY(-2px); box-shadow: var(--shadow), var(--glow); }
+:root[data-theme="festive"] .btn--primary { position: relative; overflow: hidden; }
+:root[data-theme="festive"] .btn--primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, hsla(0, 0%, 100%, 0.55) 50%, transparent 65%); transform: translateX(-120%); transition: transform 0.7s var(--ease); pointer-events: none; }
+:root[data-theme="festive"] .btn--primary:hover::after { transform: translateX(120%); }
+:root[data-theme="festive"] .route-fade { animation: festive-route 0.55s var(--ease) both; }
+@keyframes festive-route { from { opacity: 0; transform: translateY(10px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+:root[data-theme="festive"] .festive-tagline { animation: tagline-in 1s var(--ease) both; }
+@keyframes tagline-in { from { opacity: 0; letter-spacing: 0.4em; } to { opacity: 1; } }
+
+/* New Year 2027 */
+.newyear { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 1rem; background: radial-gradient(circle at 50% 45%, hsla(160, 80%, 8%, 0.9), hsla(160, 100%, 3%, 0.97)); animation: ny-fade 0.6s ease both; }
+.newyear__burst { position: absolute; left: 50%; top: 46%; width: 0; height: 0; }
+.newyear__burst span { position: absolute; left: 0; top: 0; width: 3px; height: 70px; border-radius: 3px; background: linear-gradient(#fff6d8, #d6b56d, transparent); transform-origin: 50% 0; transform: rotate(var(--a)) translateY(20px) scaleY(0); animation: ny-ray 1.6s var(--ease) 0.3s both; }
+.newyear__card { position: relative; max-width: 30rem; text-align: center; padding: clamp(1.4rem, 5vw, 2.4rem); border: 1px solid var(--hover-border); border-radius: var(--radius-xl); background: linear-gradient(180deg, hsla(160, 62%, 15%, 0.9), hsla(160, 90%, 7%, 0.95)); box-shadow: var(--shadow-lg), 0 0 80px -20px hsla(41, 80%, 66%, 0.5); animation: ny-card 0.9s var(--ease) 0.15s both; }
+.newyear__eyebrow { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--champagne); }
+.newyear__year { margin: 0.4rem 0; display: flex; justify-content: center; gap: 0.1em; font-family: var(--font-display); font-weight: 800; font-size: clamp(3.6rem, 18vw, 6rem); line-height: 1; background: linear-gradient(180deg, #fff6d8, #d6b56d 60%, #a98338); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.newyear__year span { display: inline-block; animation: ny-digit 0.8s var(--ease) both; }
+.newyear__year span:nth-child(2) { animation-delay: 0.12s; } .newyear__year span:nth-child(3) { animation-delay: 0.24s; } .newyear__year span:nth-child(4) { animation-delay: 0.4s; }
+.newyear__title { margin: 0 0 0.5rem; font-size: clamp(1.2rem, 4vw, 1.6rem); }
+.newyear__text { margin: 0 auto 1.3rem; color: var(--text-2); max-width: 24rem; }
+@keyframes ny-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ny-card { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes ny-ray { 0% { transform: rotate(var(--a)) translateY(20px) scaleY(0); opacity: 1; } 60% { transform: rotate(var(--a)) translateY(120px) scaleY(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(260px) scaleY(0.4); opacity: 0; } }
+@keyframes ny-digit { from { opacity: 0; transform: translateY(40px) rotateX(70deg); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-spark, .festive-atmosphere__glow, .newyear *, .newyear { animation: none !important; }
+  .festive-spark { opacity: 0.45; bottom: auto; top: calc(var(--s) * 22); }
+  .newyear__burst { display: none; }
+  :root[data-theme="festive"] .route-fade, :root[data-theme="festive"] .festive-tagline { animation: none; }
+  :root[data-theme="festive"] .btn--primary::after { display: none; }
+}
+html.reduce-motion .festive-spark, html.reduce-motion .festive-atmosphere__glow { animation: none; }
+/* Phones: fewer particles, no big blurs. */
+@media (max-width: 640px) { .festive-spark:nth-child(n + 16) { display: none; } .festive-atmosphere__glow { filter: blur(40px); } }

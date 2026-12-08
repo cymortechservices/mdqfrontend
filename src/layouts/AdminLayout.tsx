@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react";
+import { ThemeSwitcher } from "../features/theme/ThemeSwitcher";
 import { Logo } from "../components/brand/Logo";
 import { Badge } from "../components/ui/Feedback";
-import { Button } from "../components/ui/Button";
+import { Button, ButtonLink } from "../components/ui/Button";
 import { useAuth } from "../features/auth/AuthContext";
 import { SkipLink } from "./PublicLayout";
 
@@ -19,6 +20,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               Administration
             </Badge>
           </div>
+          <ThemeSwitcher variant="compact" />
+          <ButtonLink to="/admin/ambassadors" variant="secondary" size="sm">
+            Ambassador programme
+          </ButtonLink>
           <Button
             variant="secondary"
             size="sm"

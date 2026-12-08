@@ -21,7 +21,13 @@ export class ApiError extends Error {
 export const NETWORK_ERROR_MESSAGE = "Unable to connect right now. Check your connection and try again.";
 
 export function apiBase(): string {
-  const base = import.meta.env.VITE_API_BASE_URL?.trim() ?? "";
+  let base = "";
+  try {
+    // The build replaces this exact expression; outside a bundler (unit tests) `import.meta.env` is undefined.
+    base = import.meta.env.VITE_API_BASE_URL?.trim() ?? "";
+  } catch {
+    base = "";
+  }
   return base.replace(/\/+$/, "");
 }
 

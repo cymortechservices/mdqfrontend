@@ -45,26 +45,11 @@
 .whatsapp-float { position: fixed; right: 18px; bottom: 18px; z-index: 80; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--whatsapp-color); color: #fff; box-shadow: 0 10px 28px -6px rgba(37, 211, 102, 0.6); transition: transform 0.25s var(--ease), box-shadow 0.25s; }
 .whatsapp-float:hover { transform: translateY(-3px) scale(1.05); color: #fff; box-shadow: 0 16px 34px -6px rgba(37, 211, 102, 0.7); }
 
-/* ---------- Auth shell ---------- */
-.auth-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(340px, 5fr) 6fr; }
-.auth-aside { position: relative; overflow: hidden; border-right: 1px solid var(--line-soft); background: linear-gradient(160deg, hsl(156, 90%, 11%), var(--bg-deep)); }
-.auth-aside__inner { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; height: 100%; padding: clamp(1.6rem, 4vw, 3.2rem); }
-.auth-aside__copy h2 { font-size: clamp(1.8rem, 1.2rem + 1.8vw, 2.7rem); margin-bottom: 1.6rem; }
-.auth-points { display: grid; gap: 1.1rem; list-style: none; }
-.auth-points li { display: flex; gap: 0.9rem; align-items: flex-start; color: var(--text-2); }
-.auth-points .icon { color: var(--accent); margin-top: 2px; }
-.auth-aside__foot { color: var(--text-3); font-size: 0.85rem; }
-.auth-aside__glow { position: absolute; width: 520px; height: 520px; right: -200px; bottom: -180px; border-radius: 50%; background: radial-gradient(circle, hsla(152, 75%, 45%, 0.35), transparent 65%); filter: blur(10px); animation: float-glow 9s ease-in-out infinite alternate; }
-@keyframes float-glow { to { transform: translate(-40px, -30px) scale(1.12); } }
-.auth-main { display: flex; flex-direction: column; min-width: 0; padding: 1.2rem var(--gutter); }
-.auth-main__top { display: flex; }
+/* ---------- Auth (cinematic scene) ---------- */
 .back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text-2); text-decoration: none; padding: 0.5rem 0.2rem; font-size: 0.92rem; }
 .back-link:hover { color: var(--accent); }
-.auth-card-wrap { flex: 1; display: grid; place-items: center; padding: 1.5rem 0; }
 .auth-main__foot { display: flex; justify-content: center; gap: 0.7rem; color: var(--text-3); font-size: 0.86rem; } .auth-main__foot a { color: var(--text-3); }
-.auth-card { width: min(100%, 460px); display: grid; gap: 1.4rem; }
 .auth-card__head { display: grid; gap: 0.35rem; }
-.auth-card__icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 0.6rem; border-radius: 16px; background: var(--accent-soft); color: var(--accent); border: 1px solid hsla(152, 70%, 52%, 0.35); }
 .auth-card__foot { text-align: center; color: var(--text-2); font-size: 0.95rem; padding-top: 0.3rem; }
 .code-field .input { text-align: center; letter-spacing: 0.5em; font-size: 1.6rem; font-family: var(--font-display); }
 .reqs { display: grid; gap: 0.35rem; list-style: none; font-size: 0.86rem; color: var(--text-3); }
@@ -74,7 +59,6 @@
 .reqs li.is-met::before { background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23012' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/10px no-repeat; border-color: var(--accent); }
 .domain-list { display: flex; flex-wrap: wrap; gap: 0.35rem; list-style: none; margin-top: 0.4rem; font-size: 0.78rem; } .domain-list li { padding: 0.12rem 0.5rem; border-radius: 6px; background: var(--bg-deep); border: 1px solid var(--line-soft); }
 .legal-note { font-size: 0.84rem; color: var(--text-3); text-align: center; }
-@media (max-width: 900px) { .auth-shell { grid-template-columns: 1fr; } .auth-aside { display: none; } .auth-main { min-height: 100vh; } }
 
 /* ---------- App shell ---------- */
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); transition: grid-template-columns 0.3s var(--ease); background: radial-gradient(900px 500px at 90% -10%, hsla(152, 70%, 40%, 0.1), transparent 60%), var(--bg); }

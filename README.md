@@ -85,3 +85,32 @@ Legacy URLs (`/pages/login.html`, `/portal.html`, …) are canonicalised to clea
 4. **Toolchain.** The build sandbox could not reach the npm registry, so the stack is deliberately dependency-light: React, zod, esbuild-based scripts, an in-house router and motion helpers, inline SVG icons/charts. `package-lock.json` is included (generated with `npm install`). Type-checking was done with a private minimal React type shim; with real `@types/react` installed, run `npm run typecheck` to confirm.
 5. Admin user deletion uses `DELETE /api/admin/users/:id` exactly as the original did.
 6. Google Fonts and the Umami analytics script load from their CDNs as in the original `index.html`.
+
+
+## V3.1 — Ambassador styling, admin dashboard, auth scene, share image
+
+- **Ambassador page** (`src/styles/ambassador.css`): hero with a pulsing heart and coins, step strip, perk and stat cards, glowing referral card with a *Share on WhatsApp* button, balances with a progress bar to the monthly minimum, and statements that become stacked cards on phones.
+- **Admin ambassador dashboard** (`AmbassadorAdminPage.tsx`): no horizontal scroll at any width. Tables fit the container on desktop and turn into labelled cards below 1100 px; search and status filters were added for applications (pending first) and the ledger.
+- **Login / sign-up**: the form only, centred over a large beating heart (`HeartCanvas beatGain`) with rising particles, heartbeat waves, an aurora, a moving floor grid and an ECG line. Reduced motion and no-WebGL (beating SVG heart) are handled.
+- **Open Graph / Twitter image**: `public/images/og-image.jpg` (1200x630, heart logo), referenced from `index.html` with width/height/alt.
+- **Dev mock** (`dev/mock-ambassador.mjs`): a stateful ambassador/admin API (apply, review, payouts, reversals, fraud view) that `tests/mock-api.test.ts` exercises.
+- **Stream parser fixes** (`assessmentStream.ts`): events were emitted twice when a server sent the data line immediately; the terminal `assessment` frame is now authoritative (it carries the marking scheme) and completes the stream; `apiBase()` no longer throws outside a bundler.
+
+Known open items (not changed): two older unit tests disagree with deliberate rules in the code (`gmail.com` is in `ALLOWED_EMAIL_DOMAINS`; a "done" stream must still reach the promised 50/94 questions).
+
+## MDQ Festive Edition 2026 ("Learn. Celebrate. Excel.")
+
+Global theme system: `src/features/theme/{theme.ts,ThemeProvider.tsx,ThemeSwitcher.tsx,FestiveAtmosphere.tsx,NewYearTransition.tsx}`,
+styles `src/styles/{theme,original,festive,festive-effects}.css`.
+
+- Theme = `data-theme="festive|original"` on `<html>`; festive overrides the same CSS variables defined in `tokens.css` (which remain the exact Original palette).
+- Preference is stored in `localStorage["mdq-theme"]`; an inline script in `index.html` applies it before first paint (no flash). New visitors get Festive.
+- `ThemeSwitcher` is in the public header and mobile menu, the app top bar, auth screens, the admin bar and (≥ tablet) the exam bar.
+- Particles/ambient glow are CSS-only, disabled in Original, on `/examinterface`, and under `prefers-reduced-motion`.
+- New Year 2027 moment: shown once from 31 Dec 2026 (local time); preview anytime with `?newyear`.
+- Tests: `tests/theme.test.ts`, `e2e/theme.mjs` (`npm run test:e2e` runs both e2e suites).
+
+### Festive visuals (v2)
+- Intro (Festive only): particle Christmas tree, Canvas 2D (`src/features/intro/{FestiveIntro.tsx,treeScene.ts}`); Original keeps the "Ascent" intro.
+- Hero: holly wreath + Santa hat around the 3D heart; Santa hats on avatars (`FestiveDecor.tsx`); lit garland and twinkling light strings on header/top bar; snow + gold sparks (`FestiveAtmosphere.tsx`); Playfair Display headings (Google Fonts link in `index.html`; falls back to Georgia/serif offline).
+- Styles: `src/styles/festive-decor.css`.

@@ -1,11 +1,21 @@
-export function formatDate(value: unknown, fallback = "Date unavailable"): string {
+export function formatDate(
+  value: unknown,
+  fallback = "Date unavailable",
+): string {
   if (!value) return fallback;
   const date = new Date(value as string);
   if (Number.isNaN(date.getTime())) return fallback;
-  return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
 }
 
-export function formatDateTime(value: unknown, fallback = "Date unavailable"): string {
+export function formatDateTime(
+  value: unknown,
+  fallback = "Date unavailable",
+): string {
   if (!value) return fallback;
   const date = new Date(value as string);
   if (Number.isNaN(date.getTime())) return fallback;
@@ -34,7 +44,9 @@ export function lastNameFromEmail(email: unknown): string {
 }
 
 /** A friendly display name: saved name if the API provides one, else derived from the e-mail. */
-export function displayNameFor(user: { displayName?: string; studentEmail?: string } | null | undefined): string {
+export function displayNameFor(
+  user: { displayName?: string; studentEmail?: string } | null | undefined,
+): string {
   if (user?.displayName?.trim()) return user.displayName.trim();
   const local = String(user?.studentEmail || "").split("@")[0] ?? "";
   const words = local
@@ -46,10 +58,14 @@ export function displayNameFor(user: { displayName?: string; studentEmail?: stri
   return words.map((word) => word[0]!.toUpperCase() + word.slice(1)).join(" ");
 }
 
-export function initialsFor(user: { displayName?: string; studentEmail?: string } | null | undefined): string {
+export function initialsFor(
+  user: { displayName?: string; studentEmail?: string } | null | undefined,
+): string {
   const name = displayNameFor(user);
   const parts = name.split(/\s+/).filter(Boolean);
-  const letters = (parts[0]?.[0] ?? "S") + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "");
+  const letters =
+    (parts[0]?.[0] ?? "S") +
+    (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "");
   return letters.toUpperCase();
 }
 
@@ -62,5 +78,13 @@ export function plural(count: number, one: string, many = `${one}s`): string {
 }
 
 export function formatBytes(bytes: number): string {
-  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export function formatKsh(amount: number): string {
+  return `KSh ${amount.toLocaleString("en-KE", {
+    maximumFractionDigits: 2,
+  })}`;
 }

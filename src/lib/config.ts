@@ -85,6 +85,7 @@ export const ALLOWED_EMAIL_DOMAINS: readonly string[] = [
   "school.pu.ac.ke",
   "students.tum.ac.ke",
   "karimique.com",
+  "gmail.com",
 ];
 
 export const SUBJECT_SUGGESTIONS: readonly string[] = [
@@ -138,6 +139,7 @@ export const PAYMENT_POLL_ATTEMPTS = 60;
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
-export const SHARE_TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const SHARE_TOKEN_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The original login/signup/verify flows validate sharedCat tokens with this looser pattern. */
 export const SHARED_CAT_PARAM_PATTERN = /^[0-9a-f-]{36}$/i;

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SantaHat } from "../features/theme/FestiveDecor";
 import { Button, ButtonLink } from "../components/ui/Button";
 import { Icon } from "../components/ui/Icon";
 import { useAuth } from "../features/auth/AuthContext";
@@ -24,6 +25,7 @@ export default function ProfilePage() {
         <div className="profile__head">
           <span className="avatar avatar--lg" aria-hidden="true">
             {initialsFor(user)}
+            <SantaHat className="santa-hat--lg" />
           </span>
           <div>
             <p className="eyebrow">Account</p>

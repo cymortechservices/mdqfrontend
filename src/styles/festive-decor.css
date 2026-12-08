@@ -1,0 +1,101 @@
+/* Festive Edition: fonts, navigation, lights, hats, wreath, snow, intro. Scoped to [data-theme="festive"] unless decorative-only. */
+
+/* ── Festive typography: Playfair Display for headings and the wordmark; Inter stays for body/UI ── */
+:root[data-theme="festive"] { --font-display: "Playfair Display", "Cormorant Garamond", Georgia, "Times New Roman", serif; }
+:root[data-theme="festive"] .display,
+:root[data-theme="festive"] .h1, :root[data-theme="festive"] .h2, :root[data-theme="festive"] .h3, :root[data-theme="festive"] .h4,
+:root[data-theme="festive"] h1, :root[data-theme="festive"] h2, :root[data-theme="festive"] h3 { letter-spacing: 0; font-weight: 700; }
+:root[data-theme="festive"] .display { line-height: 1.08; font-weight: 800; }
+:root[data-theme="festive"] .logo__word { letter-spacing: 0.08em; font-weight: 800; background: linear-gradient(180deg, #fff6d8, #d6b56d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme="festive"] .grad { font-style: italic; }
+:root[data-theme="festive"] .stat__value, :root[data-theme="festive"] .topbar__title { font-family: var(--font-display); }
+:root[data-theme="festive"] .exam-bar *, :root[data-theme="festive"] .qcard * { font-family: inherit; }
+:root[data-theme="festive"] .qcard__prompt { font-family: var(--font-body); }
+
+/* ── Light string (twinkling bulbs) on the top edge of the public header and the app top bar ── */
+.light-wire { display: none; }
+:root[data-theme="festive"] .site-header::before,
+:root[data-theme="festive"] .topbar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; pointer-events: none; z-index: 2;
+  background:
+    radial-gradient(circle at 50% 6px, #ffd97a 0 2.6px, hsla(43, 100%, 70%, 0.5) 3px, transparent 6px) 0 0 / 72px 12px repeat-x,
+    radial-gradient(circle at 50% 6px, #ff7b7b 0 2.6px, hsla(0, 100%, 70%, 0.45) 3px, transparent 6px) 24px 0 / 72px 12px repeat-x,
+    radial-gradient(circle at 50% 6px, #fff6dc 0 2.6px, hsla(43, 100%, 90%, 0.45) 3px, transparent 6px) 48px 0 / 72px 12px repeat-x;
+  animation: bulbs 2.4s ease-in-out infinite alternate; }
+:root[data-theme="festive"] .site-header::after,
+:root[data-theme="festive"] .topbar::after { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 1px; background: linear-gradient(90deg, transparent, hsla(41, 56%, 64%, 0.55), transparent); pointer-events: none; }
+:root[data-theme="festive"] .site-header, :root[data-theme="festive"] .topbar { position: sticky; }
+@keyframes bulbs { from { opacity: 1; filter: brightness(1.15); } to { opacity: 0.55; filter: brightness(0.85); } }
+
+/* Public nav: pill container with gold hover */
+:root[data-theme="festive"] .site-nav ul { padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: hsla(160, 90%, 5%, 0.5); backdrop-filter: blur(8px); gap: 2px; }
+:root[data-theme="festive"] .site-nav a { border-radius: 999px; padding: 0.42rem 1rem; font-weight: 600; letter-spacing: 0.01em; }
+:root[data-theme="festive"] .site-nav a:hover, :root[data-theme="festive"] .site-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--warm-gold); box-shadow: inset 0 0 0 1px var(--hover-border); }
+:root[data-theme="festive"] .mobile-nav { background: linear-gradient(180deg, #06301f, #031b16); border-top: 1px solid var(--line); }
+:root[data-theme="festive"] .mobile-nav a:hover { color: var(--warm-gold); }
+
+/* Sidebar: gold star on the active item, subtle pine edge */
+:root[data-theme="festive"] .side-link { position: relative; border-radius: 12px; }
+:root[data-theme="festive"] .side-link.is-active::after, :root[data-theme="festive"] .side-link[aria-current="page"]::after { content: "✦"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--champagne); font-size: 0.8rem; animation: star-twinkle 2.6s ease-in-out infinite; }
+:root[data-theme="festive"] .sidebar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: linear-gradient(180deg, #a83232, #d6b56d 30%, #1f7a52 70%, #d6b56d); opacity: .55; pointer-events: none; }
+@keyframes star-twinkle { 0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); } 50% { opacity: .45; transform: translateY(-50%) scale(.8); } }
+
+/* Garland */
+.site-header__garland { display: block; width: 100%; height: 34px; pointer-events: none; margin-top: -2px; }
+.garland__gold { fill: #d6b56d; } .garland__ruby { fill: #b83a3a; } .garland__ivory { fill: #f8f5ec; }
+
+/* ── Hats ── */
+.santa-hat { position: absolute; width: 20px; height: 18px; left: -5px; top: -11px; transform: rotate(-18deg); pointer-events: none; filter: drop-shadow(0 1px 2px hsla(0, 0%, 0%, .4)); z-index: 3; }
+.santa-hat--chip { width: 22px; height: 19px; left: -6px; top: -12px; }
+.santa-hat--lg { width: 46px; height: 40px; left: -10px; top: -24px; transform: rotate(-16deg); }
+.user-chip__avatar, .avatar { position: relative; overflow: visible; }
+:root:not([data-theme="festive"]) .santa-hat { display: none; }
+
+/* ── Hero: wreath around the heart + hat ── */
+.stage__wreath { position: absolute; left: 50%; top: 50%; width: min(72%, 440px); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; z-index: 0; filter: drop-shadow(0 8px 22px hsla(160, 100%, 3%, .6)); animation: wreath-in 1.4s .4s var(--ease) both; }
+.wreath__spark { transform-box: fill-box; transform-origin: center; animation: star-pop 2.6s ease-in-out infinite; }
+@keyframes star-pop { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.55) rotate(30deg); opacity: .5; } }
+@keyframes wreath-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.85) rotate(-12deg); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.stage__hat { left: 41%; top: 17%; width: clamp(40px, 11cqw, 72px); height: auto; transform: rotate(-14deg); z-index: 4; animation: hat-bob 4s ease-in-out infinite alternate; }
+@keyframes hat-bob { to { transform: rotate(-9deg) translateY(-3px); } }
+:root[data-theme="festive"] .orbit .heart-canvas { filter: sepia(.35) saturate(1.15) hue-rotate(-8deg); }
+:root[data-theme="festive"] .stage__ring { border-color: hsla(41, 70%, 70%, 0.35); }
+:root[data-theme="festive"] .stage__halo { background: radial-gradient(circle, hsla(41, 80%, 66%, 0.3), hsla(41, 80%, 66%, 0.06) 45%, transparent 68%); }
+:root[data-theme="festive"] .gpanel { border-color: var(--hover-border); }
+
+/* ── Dividers, footer, cards ── */
+.star-divider { display: flex; align-items: center; justify-content: center; gap: 0.9rem; color: var(--champagne); margin: 0 auto; max-width: 560px; padding: 0.6rem 1rem; }
+.star-divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--champagne)); }
+.star-divider span:last-child { transform: scaleX(-1); }
+.site-footer__greeting { text-align: center; margin: 0 auto 1.2rem; padding: 0 1rem; font-family: var(--font-display); font-style: italic; color: var(--warm-gold); font-size: 1.05rem; }
+:root[data-theme="festive"] .welcome::before, :root[data-theme="festive"] .auth-card::before { content: ""; position: absolute; top: -1px; left: 22px; width: 64px; height: 18px; background: linear-gradient(90deg, #a83232, #d6b56d); clip-path: polygon(0 0, 100% 0, 88% 100%, 50% 60%, 12% 100%); opacity: .9; pointer-events: none; z-index: 2; border-radius: 0 0 2px 2px; }
+:root[data-theme="festive"] .eyebrow::before { content: "✦ "; color: var(--champagne); }
+:root[data-theme="festive"] .section-head h2::after, :root[data-theme="festive"] .proof { border-color: var(--line); }
+
+/* ── Snow ── */
+.festive-flake { position: absolute; left: var(--l); top: -14px; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #fff 0 35%, hsla(43, 60%, 94%, 0.7) 60%, transparent 72%); opacity: 0; animation: flake-fall var(--d) linear var(--delay) infinite; }
+@keyframes flake-fall { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: var(--o); } 50% { transform: translate3d(var(--sway), 55vh, 0); } 92% { opacity: var(--o); } 100% { transform: translate3d(calc(var(--sway) * -0.6), 108vh, 0); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .festive-flake { animation: none; opacity: .55; top: calc(var(--s) * 26); }
+  .stage__wreath, .stage__hat, .wreath__spark, .side-link::after, .site-header::before, .topbar::before { animation: none !important; }
+}
+html.reduce-motion .festive-flake { animation: none; }
+@media (max-width: 640px) { .festive-flake:nth-child(n + 22) { display: none; } }
+
+/* ── Festive intro: particle Christmas tree ── */
+.fintro { position: fixed; inset: 0; z-index: 2000; overflow: hidden; background: radial-gradient(900px 640px at 50% 44%, #07392a, #031b16 64%, #020f0c 100%); transition: opacity 0.9s ease, transform 0.9s var(--ease), filter 0.9s; }
+.fintro.is-opening { opacity: 0; transform: scale(1.04); filter: blur(4px); pointer-events: none; }
+.fintro.is-leaving { opacity: 0; }
+.fintro__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fintro__bg { position: absolute; inset: 0; background: radial-gradient(500px 360px at 50% 100%, hsla(41, 80%, 60%, 0.12), transparent 70%); }
+.fintro__vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(2, 12, 9, 0.7)); }
+.fintro__copy { position: absolute; left: 0; right: 0; bottom: max(7vh, 36px); display: grid; justify-items: center; gap: 0.5rem; text-align: center; padding: 0 1rem; pointer-events: none; }
+.fintro__logo { width: 96px; height: auto; opacity: 0; transform: scale(0.7); transition: opacity 0.8s, transform 0.8s var(--ease); }
+.fintro__eyebrow { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; color: var(--champagne); opacity: 0; transform: translateY(10px); transition: opacity 0.8s 0.1s, transform 0.8s 0.1s; }
+.fintro__line { margin: 0; font-family: "Playfair Display", Georgia, serif; font-weight: 800; font-size: clamp(1.9rem, 1rem + 4.2vw, 3.6rem); line-height: 1.1; background: linear-gradient(180deg, #fff6d8, #d6b56d 70%, #b9944f); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transform: translateY(16px); filter: blur(6px); transition: opacity 1s, transform 1s var(--ease), filter 1s; }
+.fintro.is-text .fintro__line { opacity: 1; transform: none; filter: none; }
+.fintro.is-brand .fintro__eyebrow, .fintro.is-brand .fintro__logo { opacity: 1; transform: none; }
+.fintro .intro__progress span { background: linear-gradient(90deg, #a83232, #d6b56d, #f3dda6); box-shadow: 0 0 12px hsla(41, 90%, 66%, 0.8); }
+.fintro .intro__skip:hover { background: hsla(41, 62%, 66%, 0.25); border-color: var(--champagne); }
+.fintro .intro__skip:focus-visible { outline-color: var(--champagne); }
+@media (prefers-reduced-motion: reduce) { .fintro, .fintro * { transition: none !important; } }
+.fintro__logo { mix-blend-mode: screen; }

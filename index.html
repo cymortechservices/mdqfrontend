@@ -1,14 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="festive">
   <head>
     <meta charset="utf-8" />
+    <!-- Theme pre-paint: apply the saved theme before first paint so there is no flash of the wrong theme.
+         Keep the storage key and values in sync with src/features/theme/theme.ts. New visitors get "festive". -->
+    <script>
+      (function () {
+        var t = "festive";
+        try {
+          var v = localStorage.getItem("mdq-theme");
+          if (v === "festive" || v === "original") t = v;
+        } catch (e) {}
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
       content="Find your MBChB exam blindspots before the examiner does. Take a free CAT or a timed full exam built for Kenyan medical students."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#063b29" />
+    <meta name="theme-color" content="#031b16" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/webp" href="/images/karimique_mark.webp" />
     <link rel="apple-touch-icon" href="/images/karimique_mark.webp" />
@@ -22,15 +34,20 @@
       content="You've read the notes. Can you recall them under pressure? Take a free CAT and find your blindspots before the examiner does."
     />
     <meta property="og:url" content="https://mdq.karimique.com/" />
-    <meta property="og:image" content="https://mdq.karimique.com/images/mdq-image.webp" />
-    <meta property="og:image:alt" content="Preview of MDQ medical exam practice" />
+    <meta property="og:image" content="https://mdq.karimique.com/images/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://mdq.karimique.com/images/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MDQ by Karimique: golden heart logo with the line 'Know what you know. Find what you don't.'" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="MDQ | Personalized MBChB Exam Practice" />
     <meta
       name="twitter:description"
       content="You've read the notes. Can you recall them under pressure? Take a free CAT and find your blindspots before the examiner does."
     />
-    <meta name="twitter:image" content="https://mdq.karimique.com/images/mdq-image.webp" />
+    <meta name="twitter:image" content="https://mdq.karimique.com/images/og-image.jpg" />
+    <meta name="twitter:image:alt" content="MDQ by Karimique: golden heart logo with the line 'Know what you know. Find what you don't.'" />
     <title>MDQ | Personalized MBChB Exam Practice in Kenya</title>
     <script type="application/ld+json">
       {
@@ -55,7 +72,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=League+Spartan:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=League+Spartan:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
     />
 
     <!-- Analytics (unchanged from the original site). Query strings are excluded because
