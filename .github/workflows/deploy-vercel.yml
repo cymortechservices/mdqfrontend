@@ -1,42 +1,84 @@
-name: Extract MDQ V3 ZIP
+
+name: Extract MDQ Festive Edition
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "MDQ-V3-CINEMATIC-REDESIGN.zip"
 
 permissions:
   contents: write
 
 jobs:
-  extract:
-    # Skip the run caused by this workflow's own commit.
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+  extract-and-commit:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Check out repo
+      - name: Checkout main branch
         uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Make sure the ZIP exists
+      - name: Extract ZIP into repository root
         run: |
-          if [ ! -f MDQ-V3-CINEMATIC-REDESIGN.zip ]; then
-            echo "MDQ-V3-CINEMATIC-REDESIGN.zip not found in the repo root"; exit 1
-          fi
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          from shutil import copy2
+          import tempfile
 
-      - name: Extract ZIP
-        run: |
-          rm -rf /tmp/mdq && mkdir /tmp/mdq
-          unzip -q MDQ-V3-CINEMATIC-REDESIGN.zip -d /tmp/mdq
-          # The archive holds one top-level folder (MDQ-Frontend-Redesign/); copy its contents to the repo root.
-          cp -a /tmp/mdq/MDQ-Frontend-Redesign/. .
-          rm MDQ-V3-CINEMATIC-REDESIGN.zip
+          archive = Path("MDQ-FESTIVE-EDITION-2026.zip")
+          if not archive.exists():
+              raise SystemExit("ZIP not found. Upload MDQ-FESTIVE-EDITION-2026.zip to the repository root first.")
 
-      - name: Commit and push extracted files
+          with zipfile.ZipFile(archive) as z:
+              names = [n for n in z.namelist() if not n.endswith("/")]
+              if not names:
+                  raise SystemExit("The ZIP is empty.")
+
+              # This archive contains one wrapper folder: mdq-frontend-master/
+              prefixes = {n.split("/")[0] for n in names}
+              if len(prefixes) != 1:
+                  raise SystemExit("Unexpected ZIP structure: expected one top-level folder.")
+
+              prefix = next(iter(prefixes)) + "/"
+
+              with tempfile.TemporaryDirectory() as temp:
+                  temp_path = Path(temp)
+
+                  for name in names:
+                      if not name.startswith(prefix):
+                          raise SystemExit(f"Unexpected file path: {name}")
+
+                      relative = Path(name[len(prefix):])
+                      if not relative.parts or ".." in relative.parts or relative.is_absolute():
+                          raise SystemExit(f"Unsafe file path: {name}")
+
+                      destination = temp_path / relative
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+
+                      with z.open(name) as source, destination.open("wb") as target:
+                          target.write(source.read())
+
+                  # Copy extracted project files directly into repository root.
+                  for item in temp_path.iterdir():
+                      destination = Path.cwd() / item.name
+                      if item.is_dir():
+                          import shutil
+                          shutil.copytree(item, destination, dirs_exist_ok=True)
+                      else:
+                          copy2(item, destination)
+
+          archive.unlink()
+          print("Extraction completed successfully.")
+          PY
+
+      - name: Commit extracted project
         run: |
-          git config user.name  "github-actions[bot]"
+          git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet && echo "Nothing to commit" && exit 0
-          git commit -m "Extract MDQ V3 cinematic redesign [skip ci]"
-          git push
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Add MDQ Festive Edition 2026 frontend"
+            git push origin main
+          fi
