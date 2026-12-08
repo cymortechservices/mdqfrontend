@@ -1,84 +1,61 @@
-
-name: Extract MDQ Festive Edition
+name: Extract ZIP to repo root
 
 on:
   workflow_dispatch:
+    inputs:
+      zip_path:
+        description: "Path of the zip inside the repo"
+        required: true
+        default: "MDQ-FESTIVE-EDITION-2026.zip"
+      delete_zip:
+        description: "Delete the zip after extracting?"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
 
 jobs:
-  extract-and-commit:
+  extract:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout main branch
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: main
 
-      - name: Extract ZIP into repository root
+      - name: Extract zip into repo root
+        env:
+          ZIP_PATH: ${{ inputs.zip_path }}
         run: |
-          python - <<'PY'
-          import zipfile
-          from pathlib import Path
-          from shutil import copy2
-          import tempfile
+          set -euo pipefail
+          test -f "$ZIP_PATH" || { echo "::error::$ZIP_PATH not found"; exit 1; }
 
-          archive = Path("MDQ-FESTIVE-EDITION-2026.zip")
-          if not archive.exists():
-              raise SystemExit("ZIP not found. Upload MDQ-FESTIVE-EDITION-2026.zip to the repository root first.")
+          TMP="$(mktemp -d)"
+          unzip -q "$ZIP_PATH" -d "$TMP"
 
-          with zipfile.ZipFile(archive) as z:
-              names = [n for n in z.namelist() if not n.endswith("/")]
-              if not names:
-                  raise SystemExit("The ZIP is empty.")
+          # If the zip has a single wrapper folder (mdq-frontend-master/), use its contents
+          SRC="$TMP"
+          if [ "$(find "$TMP" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1 ] && [ -d "$(find "$TMP" -mindepth 1 -maxdepth 1)" ]; then
+            SRC="$(find "$TMP" -mindepth 1 -maxdepth 1)"
+          fi
 
-              # This archive contains one wrapper folder: mdq-frontend-master/
-              prefixes = {n.split("/")[0] for n in names}
-              if len(prefixes) != 1:
-                  raise SystemExit("Unexpected ZIP structure: expected one top-level folder.")
+          # Copy everything (including dotfiles) to the repo root, never touching .git or .github
+          rsync -a --exclude='.git/' --exclude='.github/' "$SRC"/ ./
+          rm -rf "$TMP"
 
-              prefix = next(iter(prefixes)) + "/"
+      - name: Remove the zip
+        if: ${{ inputs.delete_zip }}
+        env:
+          ZIP_PATH: ${{ inputs.zip_path }}
+        run: rm -f "$ZIP_PATH"
 
-              with tempfile.TemporaryDirectory() as temp:
-                  temp_path = Path(temp)
-
-                  for name in names:
-                      if not name.startswith(prefix):
-                          raise SystemExit(f"Unexpected file path: {name}")
-
-                      relative = Path(name[len(prefix):])
-                      if not relative.parts or ".." in relative.parts or relative.is_absolute():
-                          raise SystemExit(f"Unsafe file path: {name}")
-
-                      destination = temp_path / relative
-                      destination.parent.mkdir(parents=True, exist_ok=True)
-
-                      with z.open(name) as source, destination.open("wb") as target:
-                          target.write(source.read())
-
-                  # Copy extracted project files directly into repository root.
-                  for item in temp_path.iterdir():
-                      destination = Path.cwd() / item.name
-                      if item.is_dir():
-                          import shutil
-                          shutil.copytree(item, destination, dirs_exist_ok=True)
-                      else:
-                          copy2(item, destination)
-
-          archive.unlink()
-          print("Extraction completed successfully.")
-          PY
-
-      - name: Commit extracted project
+      - name: Commit and push
         run: |
-          git config user.name "github-actions[bot]"
+          git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "No changes to commit."
+            echo "Nothing to commit."
           else
-            git commit -m "Add MDQ Festive Edition 2026 frontend"
-            git push origin main
+            git commit -m "chore: extract ${{ inputs.zip_path }} to repo root"
+            git push
           fi
